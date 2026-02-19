@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Guard — Détection de Contenus Manipulés</title>
+    <link rel="stylesheet" href="/static/css/style.css" />
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  </head>
+  <body>
+    <!-- ===================== BACKGROUND EFFECTS ===================== -->
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow--1"></div>
+    <div class="bg-glow bg-glow--2"></div>
+
+    <!-- ===================== NAVBAR ===================== -->
+    <nav class="navbar">
+      <div class="navbar__brand">
+        <div class="navbar__icon">
+          <i data-lucide="shield-check"></i>
+        </div>
+        <span class="navbar__title">AI Guard</span>
+      </div>
+      <div class="navbar__links">
+        <a href="#analyzer" class="navbar__link navbar__link--active"
+          >Analyser</a
+        >
+        <a href="#how-it-works" class="navbar__link">Comment ça marche</a>
+        <a href="#history" class="navbar__link">Historique</a>
+        <a href="#about" class="navbar__link">À propos</a>
+      </div>
+      <button
+        class="navbar__theme-toggle"
+        id="themeToggle"
+        title="Changer le thème"
+      >
+        <i data-lucide="sun"></i>
+      </button>
+    </nav>
+
+    <!-- ===================== HERO ===================== -->
+    <header class="hero">
+      <div class="hero__badge">
+        <i data-lucide="sparkles"></i>
+        <span>Propulsé par CLIP — IA Multimodale</span>
+      </div>
+      <h1 class="hero__title">
+        Détection de Contenus<br />
+        <span class="hero__title--gradient">Manipulés</span> sur les Réseaux
+        Sociaux
+      </h1>
+      <p class="hero__subtitle">
+        Analysez instantanément des publications en combinant texte et image
+        grâce à notre modèle de Deep Learning multimodal basé sur CLIP
+        (ViT-Base/32).
+      </p>
+      <a href="#analyzer" class="hero__cta">
+        <i data-lucide="scan-search"></i>
+        Commencer l'analyse
+      </a>
+    </header>
+
+    <!-- ===================== STATS BAR ===================== -->
+    <section class="stats">
+      <div class="stats__item">
+        <span class="stats__value">CLIP</span>
+        <span class="stats__label">Backbone ViT-Base/32</span>
+      </div>
+      <div class="stats__divider"></div>
+      <div class="stats__item">
+        <span class="stats__value">Multimodal</span>
+        <span class="stats__label">Texte + Image</span>
+      </div>
+      <div class="stats__divider"></div>
+      <div class="stats__item">
+        <span class="stats__value">Temps réel</span>
+        <span class="stats__label">Analyse instantanée</span>
+      </div>
+      <div class="stats__divider"></div>
+      <div class="stats__item">
+        <span class="stats__value">Binaire</span>
+        <span class="stats__label">REAL / FAKE</span>
+      </div>
+    </section>
+
+    <!-- ===================== MAIN ANALYZER ===================== -->
+    <main class="analyzer" id="analyzer">
+      <div class="analyzer__grid">
+        <!-- INPUT CARD -->
+        <div class="card card--input">
+          <div class="card__header">
+            <div class="card__icon card__icon--blue">
+              <i data-lucide="text-cursor-input"></i>
+            </div>
+            <div>
+              <h2 class="card__title">Entrée Multimodale</h2>
+              <p class="card__desc">
+                Saisissez le texte et/ou uploadez une image
+              </p>
+            </div>
+          </div>
+
+          <form id="predictForm" enctype="multipart/form-data">
+            <!-- Text input -->
+            <div class="form-group">
+              <label class="form-label" for="textInput">
+                <i data-lucide="message-square-text"></i>
+                Texte de la publication
+              </label>
+              <textarea
+                id="textInput"
+                name="text"
+                class="form-textarea"
+                rows="5"
+                placeholder="Ex: BREAKING — Des ovnis ont été filmés au-dessus de Paris ce matin !"
+                required
+              ></textarea>
+              <span class="form-hint" id="charCount">0 / 300 caractères</span>
+            </div>
+
+            <!-- Image upload -->
+            <div class="form-group">
+              <label class="form-label">
+                <i data-lucide="image-plus"></i>
+                Image associée <span class="form-optional">(optionnel)</span>
+              </label>
+              <div class="upload-zone" id="uploadZone">
+                <input
+                  type="file"
+                  id="imageInput"
+                  name="image"
+                  accept="image/*"
+                  hidden
+                />
+                <div class="upload-zone__content" id="uploadContent">
+                  <i data-lucide="cloud-upload"></i>
+                  <p>
+                    Glissez une image ici ou
+                    <span class="upload-zone__link">parcourez</span>
+                  </p>
+                  <span class="upload-zone__hint"
+                    >PNG, JPG, WEBP — Max 16 Mo</span
+                  >
+                </div>
+                <div
+                  class="upload-zone__preview"
+                  id="uploadPreview"
+                  style="display: none"
+                >
+                  <img id="previewImg" alt="Preview" />
+                  <button
+                    type="button"
+                    class="upload-zone__remove"
+                    id="removeImage"
+                    title="Supprimer l'image"
+                  >
+                    <i data-lucide="x"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Examples -->
+            <div class="examples">
+              <span class="examples__label">Exemples rapides (texte) :</span>
+              <button
+                type="button"
+                class="examples__btn examples__btn--fake"
+                data-text="BREAKING: Scientists confirm drinking 10 cups of coffee daily makes you immortal — Big Pharma furious"
+              >
+                ☕ Fake Science
+              </button>
+              <button
+                type="button"
+                class="examples__btn examples__btn--real"
+                data-text="Le président français annonce de nouvelles mesures économiques lors de sa conférence de presse à l'Élysée"
+              >
+                📰 Real News
+              </button>
+              <button
+                type="button"
+                class="examples__btn examples__btn--fake"
+                data-text="SHOCKING: Alien spaceships filmed landing in Times Square — Pentagon confirms first contact!"
+              >
+                👽 Fake Aliens
+              </button>
+              <button
+                type="button"
+                class="examples__btn examples__btn--real"
+                data-text="European Central Bank raises interest rates by 0.25% to combat inflation in the eurozone"
+              >
+                💶 Real Economy
+              </button>
+              <button
+                type="button"
+                class="examples__btn examples__btn--fake"
+                data-text="EXPOSED: Government secretly replaces tap water with mind-control serum — leaked documents"
+              >
+                💧 Fake Conspiracy
+              </button>
+              <button
+                type="button"
+                class="examples__btn examples__btn--real"
+                data-text="Morocco qualifies for 2026 FIFA World Cup after 2-1 victory against South Africa in Casablanca"
+              >
+                ⚽ Real Sports
+              </button>
+              <button
+                type="button"
+                class="examples__btn examples__btn--fake"
+                data-text="LEAKED: Secret NASA documents prove Earth is actually flat — employees break their silence!"
+              >
+                🌍 Fake Earth
+              </button>
+              <button
+                type="button"
+                class="examples__btn examples__btn--real"
+                data-text="World leaders reach historic agreement at COP31 to cut emissions by 50% before 2035"
+              >
+                🌱 Real Climate
+              </button>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="btn-analyze" id="analyzeBtn">
+              <i data-lucide="scan-search"></i>
+              <span>Analyser le contenu</span>
+              <div
+                class="btn-analyze__loader"
+                id="btnLoader"
+                style="display: none"
+              >
+                <div class="spinner"></div>
+              </div>
+            </button>
+          </form>
+        </div>
+
+        <!-- RESULT CARD -->
+        <div class="card card--result" id="resultCard">
+          <div class="card__header">
+            <div class="card__icon card__icon--purple">
+              <i data-lucide="brain-circuit"></i>
+            </div>
+            <div>
+              <h2 class="card__title">Résultat de l'Analyse</h2>
+              <p class="card__desc">Prédiction du modèle multimodal</p>
+            </div>
+          </div>
+
+          <!-- Placeholder (before analysis) -->
+          <div class="result-placeholder" id="resultPlaceholder">
+            <div class="result-placeholder__icon">
+              <i data-lucide="scan-search"></i>
+            </div>
+            <p class="result-placeholder__text">
+              Soumettez un contenu pour voir<br />les résultats de l'analyse
+              ici.
+            </p>
+          </div>
+
+          <!-- Actual result (hidden initially) -->
+          <div class="result" id="resultContent" style="display: none">
+            <!-- Text-only warning -->
+            <div
+              class="text-only-warning"
+              id="textOnlyWarning"
+              style="display: none"
+            >
+              <i data-lucide="alert-circle"></i>
+              <span
+                >Analyse en mode <strong>texte seul</strong>. Ajoutez une image
+                pour améliorer la précision du modèle multimodal.</span
+              >
+            </div>
+
+            <!-- Verdict Badge -->
+            <div class="verdict" id="verdict">
+              <div class="verdict__icon" id="verdictIcon"></div>
+              <div>
+                <span class="verdict__label" id="verdictLabel">—</span>
+                <span class="verdict__confidence" id="verdictConf">—</span>
+              </div>
+            </div>
+
+            <!-- Confidence Bars -->
+            <div class="confidence-bars">
+              <div class="confidence-bar">
+                <div class="confidence-bar__header">
+                  <span class="confidence-bar__name confidence-bar__name--real">
+                    <i data-lucide="check-circle-2"></i> Authentique (REAL)
+                  </span>
+                  <span class="confidence-bar__value" id="realValue">0%</span>
+                </div>
+                <div class="confidence-bar__track">
+                  <div
+                    class="confidence-bar__fill confidence-bar__fill--real"
+                    id="realBar"
+                    style="width: 0%"
+                  ></div>
+                </div>
+              </div>
+              <div class="confidence-bar">
+                <div class="confidence-bar__header">
+                  <span class="confidence-bar__name confidence-bar__name--fake">
+                    <i data-lucide="alert-triangle"></i> Manipulé (FAKE)
+                  </span>
+                  <span class="confidence-bar__value" id="fakeValue">0%</span>
+                </div>
+                <div class="confidence-bar__track">
+                  <div
+                    class="confidence-bar__fill confidence-bar__fill--fake"
+                    id="fakeBar"
+                    style="width: 0%"
+                  ></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Analysis Details -->
+            <div class="analysis-details">
+              <h3 class="analysis-details__title">
+                <i data-lucide="info"></i> Détails de l'analyse
+              </h3>
+              <div class="analysis-details__grid">
+                <div class="detail-item">
+                  <span class="detail-item__label">Modèle</span>
+                  <span class="detail-item__value">CLIP ViT-B/32</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-item__label">Modalités</span>
+                  <span class="detail-item__value" id="detailModalities"
+                    >—</span
+                  >
+                </div>
+                <div class="detail-item">
+                  <span class="detail-item__label">Confiance</span>
+                  <span class="detail-item__value" id="detailConfidence"
+                    >—</span
+                  >
+                </div>
+                <div class="detail-item">
+                  <span class="detail-item__label">Seuil</span>
+                  <span class="detail-item__value">50%</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-item__label">Raw Sigmoid</span>
+                  <span class="detail-item__value" id="detailRawSigmoid"
+                    >—</span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- Uploaded image preview in result -->
+            <div class="result-image" id="resultImage" style="display: none">
+              <h3 class="analysis-details__title">
+                <i data-lucide="image"></i> Image analysée
+              </h3>
+              <img id="resultImgPreview" alt="Analyzed image" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===================== HOW IT WORKS ===================== -->
+    <section class="how-section" id="how-it-works">
+      <h2 class="section-title">Comment ça marche ?</h2>
+      <p class="section-subtitle">
+        Notre pipeline d'analyse multimodale en 4 étapes
+      </p>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step__number">01</div>
+          <div class="step__icon"><i data-lucide="text-cursor-input"></i></div>
+          <h3 class="step__title">Entrée</h3>
+          <p class="step__desc">
+            Le texte et l'image de la publication sont fournis au système.
+          </p>
+        </div>
+        <div class="step__arrow"><i data-lucide="arrow-right"></i></div>
+        <div class="step">
+          <div class="step__number">02</div>
+          <div class="step__icon"><i data-lucide="cpu"></i></div>
+          <h3 class="step__title">Encodage CLIP</h3>
+          <p class="step__desc">
+            CLIP encode séparément le texte et l'image en vecteurs d'embeddings.
+          </p>
+        </div>
+        <div class="step__arrow"><i data-lucide="arrow-right"></i></div>
+        <div class="step">
+          <div class="step__number">03</div>
+          <div class="step__icon"><i data-lucide="combine"></i></div>
+          <h3 class="step__title">Fusion</h3>
+          <p class="step__desc">
+            Les embeddings sont concaténés et passés dans un classifieur MLP.
+          </p>
+        </div>
+        <div class="step__arrow"><i data-lucide="arrow-right"></i></div>
+        <div class="step">
+          <div class="step__number">04</div>
+          <div class="step__icon"><i data-lucide="badge-check"></i></div>
+          <h3 class="step__title">Verdict</h3>
+          <p class="step__desc">
+            Le modèle retourne une probabilité REAL vs FAKE avec un score de
+            confiance.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ABOUT ===================== -->
+    <section class="about-section" id="about">
+      <div class="about__grid">
+        <div class="about__text">
+          <h2 class="section-title" style="text-align: left">
+            À propos du Projet
+          </h2>
+          <p>
+            Ce projet a été réalisé dans le cadre du cours de
+            <strong>Deep Learning</strong> du Master SDIA (Semestre 3). Il
+            explore la détection de contenus manipulés sur les réseaux sociaux
+            en utilisant une approche d'<strong>IA multimodale</strong>.
+          </p>
+          <p>
+            Le modèle combine les capacités de
+            <strong>CLIP (Contrastive Language-Image Pre-training)</strong>
+            d'OpenAI pour analyser simultanément le texte et les images des
+            publications, permettant une détection plus robuste des fake news.
+          </p>
+          <div class="about__techs">
+            <span class="tech-badge">PyTorch</span>
+            <span class="tech-badge">CLIP ViT-B/32</span>
+            <span class="tech-badge">Transformers</span>
+            <span class="tech-badge">Flask</span>
+            <span class="tech-badge">Fakeddit</span>
+            <span class="tech-badge">Python</span>
+          </div>
+        </div>
+        <div class="about__arch">
+          <h3 class="about__arch-title">Architecture du Modèle</h3>
+          <div class="arch-diagram">
+            <div class="arch-block arch-block--input">
+              <i data-lucide="text"></i>
+              <span>Texte</span>
+            </div>
+            <div class="arch-block arch-block--input">
+              <i data-lucide="image"></i>
+              <span>Image</span>
+            </div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-block arch-block--clip">
+              <i data-lucide="brain"></i>
+              <span>CLIP Encoder</span>
+              <small>ViT-Base/32</small>
+            </div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-block arch-block--fusion">
+              <i data-lucide="combine"></i>
+              <span>Concat [512 + 512]</span>
+            </div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-block arch-block--mlp">
+              <i data-lucide="layers"></i>
+              <span>MLP Head</span>
+              <small>1024 → 512 → 1 (Dropout 0.4)</small>
+            </div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-block arch-block--output">
+              <i data-lucide="check-circle-2"></i>
+              <span>REAL / FAKE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== HISTORY ===================== -->
+    <section class="history-section" id="history">
+      <h2 class="section-title">Historique des Analyses</h2>
+      <p class="section-subtitle">Vos analyses récentes de cette session</p>
+      <div class="history-list" id="historyList">
+        <div class="history-empty" id="historyEmpty">
+          <i data-lucide="clock"></i>
+          <p>Aucune analyse effectuée pour le moment.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== FOOTER ===================== -->
+    <footer class="footer">
+      <div class="footer__content">
+        <div class="footer__brand">
+          <i data-lucide="shield-check"></i>
+          <span>AI Guard</span>
+        </div>
+        <p class="footer__text">
+          Projet Deep Learning — Master SDIA S3 — 2025/2026
+        </p>
+        <div class="footer__devs">
+          <span class="footer__devs-label">Développé par</span>
+          <div class="footer__devs-list">
+            <a
+              href="https://github.com/scorpionTaj/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer__dev-link"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="currentColor"
+              >
+                <path
+                  d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
+                />
+              </svg>
+              Tajeddine BOURHIM
+            </a>
+            <a
+              href="https://github.com/achrafS133"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer__dev-link"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="currentColor"
+              >
+                <path
+                  d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
+                />
+              </svg>
+              Achraf ERRAHOUTI
+            </a>
+          </div>
+        </div>
+        <p class="footer__copy">&copy; 2025 AI Guard. Tous droits réservés.</p>
+      </div>
+    </footer>
+
+    <script src="/static/js/main.js"></script>
+    <script>
+      lucide.createIcons();
+    </script>
+  </body>
+</html>
